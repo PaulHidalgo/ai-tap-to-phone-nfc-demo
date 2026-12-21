@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Shield outline -->
+    <path
+        android:pathData="M54,24 L76,33 V53 C76,67 66.5,77.5 54,84 C41.5,77.5 32,67 32,53 V33 Z"
+        android:strokeColor="#10B981"
+        android:strokeWidth="4"
+        android:fillColor="#132238" />
+    <!-- Contactless NFC arcs -->
+    <path
+        android:pathData="M48,46 A10,10 0 0,1 48,60"
+        android:strokeColor="#22D3EE"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M54,41 A16,16 0 0,1 54,65"
+        android:strokeColor="#22D3EE"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M60,36 A22,22 0 0,1 60,70"
+        android:strokeColor="#10B981"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+</vector>
