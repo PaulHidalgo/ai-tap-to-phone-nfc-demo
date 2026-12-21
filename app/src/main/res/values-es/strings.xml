@@ -1,0 +1,54 @@
+<resources>
+    <string name="app_name">TapToPhone OpenSec</string>
+    <string name="poc_badge">PoC · Solo Lectura · Cero Persistencia</string>
+
+    <string name="nav_tap">Cobro NFC</string>
+    <string name="nav_trace">Inspector</string>
+    <string name="nav_ai">IA y OpenSec</string>
+
+    <string name="precheck_title">Postura OpenSec en ejecución</string>
+    <string name="precheck_nfc_on">NFC Listo</string>
+    <string name="precheck_nfc_off">NFC Apagado</string>
+    <string name="precheck_nfc_none">Solo Sim</string>
+    <string name="precheck_flag_secure">FLAG_SECURE</string>
+    <string name="precheck_no_persist">Solo RAM</string>
+
+    <string name="mode_simulator">Simulador</string>
+    <string name="mode_live_nfc">NFC Real</string>
+
+    <string name="amount_label">Monto simulado</string>
+    <string name="nfc_prompt_sim">Elige un escenario y ejecuta el tap</string>
+    <string name="nfc_prompt_live">Acerca una tarjeta contactless a la antena trasera</string>
+    <string name="nfc_prompt_live_unavailable">NFC no disponible o apagado. Usa el Simulador o activa NFC.</string>
+    <string name="nfc_scanning">Leyendo traza APDU…</string>
+    <string name="btn_run_sim">Simular Tap</string>
+    <string name="btn_view_trace">Ver Traza</string>
+    <string name="btn_view_ai">IA y Riesgo</string>
+    <string name="btn_clear_session">Limpiar RAM</string>
+
+    <string name="scenario_section_title">Escenarios del simulador</string>
+    <string name="last_session_title">Última sesión</string>
+    <string name="redacted_count_format">%1$d redactados</string>
+
+    <string name="empty_trace_title">Aún no hay traza</string>
+    <string name="empty_trace_body">Ejecuta un escenario simulado o acerca una tarjeta en modo NFC Real para inspeccionar el intercambio APDU/BER-TLV redactado.</string>
+    <string name="trace_command">CMD</string>
+    <string name="trace_response_redacted">RSP (limpio)</string>
+    <string name="trace_tlv_title">BER-TLV Decodificado</string>
+    <string name="trace_redacted_pill">REDACTADO</string>
+    <string name="trace_malformed_banner">BER-TLV malformado o truncado rechazado de forma segura</string>
+
+    <string name="ai_risk_title">Postura de riesgo de la sesión</string>
+    <string name="ai_risk_low">RIESGO BAJO</string>
+    <string name="ai_risk_medium">RIESGO MEDIO</string>
+    <string name="ai_risk_high">RIESGO ALTO</string>
+    <string name="ai_section_title">Explicación IA</string>
+    <string name="ai_steps_title">Análisis paso a paso</string>
+    <string name="ai_next_action">Siguiente verificación sugerida</string>
+    <string name="ai_findings_title">Hallazgos de seguridad</string>
+    <string name="ai_controls_title">Controles OWASP MASVS y PCI CPoC</string>
+    <string name="ai_prompt_preview_show">Ver preview del prompt BYO-LLM redactado</string>
+    <string name="ai_prompt_preview_hide">Ocultar preview del prompt BYO-LLM redactado</string>
+    <string name="ai_prompt_preview_note">El MVP no hace llamadas externas. Esto muestra el payload limpio que sí cruzaría la frontera hacia un LLM.</string>
+    <string name="disclaimer_footer">Prueba de concepto educativa. Sin procesamiento real de pagos, captura de PIN/CVM ni certificación EMV.</string>
+</resources>
