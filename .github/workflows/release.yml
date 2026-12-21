@@ -1,0 +1,126 @@
+name: CD - Release Tag (v* -> GitHub Release & Firebase)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Verify & Publish Release
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
+      FIREBASE_SERVICE_CREDENTIALS_JSON: ${{ secrets.FIREBASE_SERVICE_CREDENTIALS_JSON }}
+      FIREBASE_TESTERS_GROUP: ${{ vars.FIREBASE_TESTERS_GROUP }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode google-services.json
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
+          fi
+
+      - name: Check release signing availability
+        id: signing
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/release.keystore
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release keystore secrets not set. Publishing unsigned debug PoC APK for this tag."
+          fi
+
+      - name: Run unit tests
+        run: ./gradlew test --no-daemon
+
+      - name: Build debug APK (fallback when unsigned)
+        if: steps.signing.outputs.enabled != 'true'
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Build signed release APK & AAB (Play Store ready)
+        if: steps.signing.outputs.enabled == 'true'
+        run: |
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/app/release.keystore" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Collect release artifacts
+        id: artifacts
+        run: |
+          mkdir -p dist
+          if [ "${{ steps.signing.outputs.enabled }}" = "true" ]; then
+            cp app/build/outputs/apk/release/app-release.apk "dist/taptophone-${GITHUB_REF_NAME}.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "dist/taptophone-${GITHUB_REF_NAME}.aab"
+            echo "dist_apk=dist/taptophone-${GITHUB_REF_NAME}.apk" >> "$GITHUB_OUTPUT"
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk "dist/taptophone-${GITHUB_REF_NAME}-debug.apk"
+            echo "dist_apk=dist/taptophone-${GITHUB_REF_NAME}-debug.apk" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Detect prerelease tag
+        id: meta
+        run: |
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+
+      - name: Check Firebase App Distribution readiness
+        id: fb_check
+        run: |
+          if [ -n "$FIREBASE_SERVICE_CREDENTIALS_JSON" ] && [ -n "$FIREBASE_APP_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            if [ -n "$FIREBASE_TESTERS_GROUP" ]; then
+              echo "groups=$FIREBASE_TESTERS_GROUP" >> "$GITHUB_OUTPUT"
+            else
+              echo "groups=internal-testers" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Distribute release build via Firebase App Distribution
+        if: steps.fb_check.outputs.ready == 'true'
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ vars.FIREBASE_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_CREDENTIALS_JSON }}
+          groups: ${{ steps.fb_check.outputs.groups }}
+          file: ${{ steps.artifacts.outputs.dist_apk }}
+          releaseNotes: "Release ${{ github.ref_name }} from GitHub Actions"
+
+      - name: Clean up decoded secret files
+        if: always()
+        run: rm -f app/google-services.json app/release.keystore
