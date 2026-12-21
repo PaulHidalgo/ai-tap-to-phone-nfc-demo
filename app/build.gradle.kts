@@ -4,6 +4,12 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// OpenSec / OSS-friendly wiring: apply Firebase Google Services only when
+// google-services.json is supplied locally (gitignored) or decoded by CI.
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+}
+
 android {
     namespace = "com.paulhidalgo.taptophone"
     compileSdk = 35
