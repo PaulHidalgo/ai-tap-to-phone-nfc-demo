@@ -65,10 +65,12 @@ Generated APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ---
 
-## OpenSec Documentation
+## OpenSec & Workflow Documentation
 
 - [Security Policy & Data Handling](SECURITY.md)
 - [Threat Model (STRIDE + MASVS / PCI CPoC Mapping)](docs/THREAT_MODEL.md)
+- [Gitflow Strategy (Branches & Store Releases)](docs/GITFLOW.md)
+- [Contributing Guide](CONTRIBUTING.md)
 
 ## License
 
